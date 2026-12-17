@@ -19,7 +19,7 @@ def _env(name: str, default: str = "") -> str:
 
 @dataclass
 class Settings:
-    canvas_base_url: str = field(default_factory=lambda: _env("CANVAS_BASE_URL", "https://ncsu.instructure.com"))
+    canvas_base_url: str = field(default_factory=lambda: _env("CANVAS_BASE_URL", "https://gatech.instructure.com"))
     canvas_token: str = field(default_factory=lambda: _env("CANVAS_API_TOKEN"))
     timezone: str = field(default_factory=lambda: _env("APP_TIMEZONE", "America/New_York"))
 
