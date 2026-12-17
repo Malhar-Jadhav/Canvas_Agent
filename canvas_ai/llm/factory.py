@@ -32,7 +32,7 @@ def catalog() -> list[ModelOption]:
         ModelOption("Claude Sonnet", "anthropic", e("ANTHROPIC_MODEL_LARGE", "claude-sonnet-5-5")),
         ModelOption("Groq Llama 3.3 70B", "groq", e("GROQ_MODEL", "llama-3.3-70b-versatile")),
         ModelOption("NVIDIA Nemotron (hosted, free tier)", "nvidia",
-                    e("NVIDIA_MODEL", "nvidia/llama-3.3-nemotron-super-49b-v1")),
+                    e("NVIDIA_MODEL", "nvidia/nemotron-3.5-lightning-30b-a3b")),
         ModelOption("Nemotron via Ollama (local)", "ollama", e("OLLAMA_MODEL", "nemotron-mini")),
     ]
 

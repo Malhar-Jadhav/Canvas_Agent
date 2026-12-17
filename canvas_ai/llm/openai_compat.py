@@ -47,6 +47,15 @@ class OpenAICompatProvider:
         except (openai.RateLimitError, openai.APITimeoutError, openai.APIConnectionError,
                 openai.InternalServerError) as exc:
             raise ProviderError(f"{self.label}: {exc}") from exc
+        except openai.APIStatusError as exc:
+            if exc.status_code in (404, 410):
+                raise ProviderError(f"{self.label}: model '{self.model}' was not found or has been retired "
+                                    f"(HTTP {exc.status_code}). Set the right model id in .env "
+                                    "(e.g. NVIDIA_MODEL=...) and restart.") from exc
+            if exc.status_code in (401, 403):
+                raise ProviderError(f"{self.label}: the API key was rejected (HTTP {exc.status_code}). "
+                                    "Check the key in .env.") from exc
+            raise
         choice = resp.choices[0].message
         calls = []
         for tc in choice.tool_calls or []:
