@@ -73,8 +73,8 @@ def deadline_items(ctx: ToolContext, course_id=None, course_name=None, start_dat
     return sorted(items, key=lambda i: i["due_at"])
 
 
-@tool("list_courses", "List the student's Canvas courses (id, name, code, term). Set include_past=true to also "
-      "list courses from earlier semesters.",
+@tool("list_courses", "List the user's Canvas courses (id, name, code, term, and their role: student, ta, "
+      "teacher...). Set include_past=true to also list courses from earlier semesters.",
       {"include_past": {"type": "boolean", "description": "Also include completed courses from past terms."}})
 def list_courses(ctx: ToolContext, include_past: bool = False) -> list[dict]:
     return [c.model_dump(mode="json") for c in courses(ctx, include_past=bool(include_past))]

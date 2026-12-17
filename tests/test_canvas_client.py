@@ -20,6 +20,16 @@ def test_pagination_follows_link_header():
 
 
 @respx.mock
+def test_course_role_from_enrollments():
+    respx.get(f"{BASE}/api/v1/courses").mock(return_value=httpx.Response(200, json=[
+        {"id": 1, "name": "ISYE 4031 T08", "enrollments": [{"type": "ta"}]},
+        {"id": 2, "name": "CS 6222", "enrollments": [{"type": "StudentEnrollment"}]},
+        {"id": 3, "name": "No enrollments listed"}]))
+    roles = {c.id: c.role for c in CanvasClient(BASE, "tok").list_courses()}
+    assert roles == {1: "ta", 2: "student", 3: "student"}
+
+
+@respx.mock
 def test_retries_on_429(monkeypatch):
     monkeypatch.setattr("time.sleep", lambda s: None)
     route = respx.get(f"{BASE}/api/v1/courses/1/assignments").mock(side_effect=[

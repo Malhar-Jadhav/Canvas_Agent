@@ -17,6 +17,16 @@ def strip_html(text: str | None, limit: int = 1500) -> str:
     return plain[:limit] + ("..." if len(plain) > limit else "")
 
 
+def _roles(course: dict) -> str:
+    """Canvas lists the caller's enrollments on each course, e.g. [{"type": "ta"}]."""
+    types = []
+    for e in course.get("enrollments") or []:
+        t = (e.get("type") or "").lower().removesuffix("enrollment")
+        if t and t not in types:
+            types.append(t)
+    return ", ".join(types) or "student"
+
+
 class Course(BaseModel):
     id: int
     name: str
@@ -25,6 +35,7 @@ class Course(BaseModel):
     term_start: datetime | None = None
     term_end: datetime | None = None
     past: bool = False  # enrollment completed (e.g. last semester)
+    role: str = "student"  # the user's role(s) in this course: student, ta, teacher, designer, observer
 
     @classmethod
     def from_api(cls, d: dict, past: bool = False) -> Course:
@@ -32,7 +43,7 @@ class Course(BaseModel):
         return cls(id=d["id"], name=d.get("name") or d.get("course_code") or str(d["id"]),
                    course_code=d.get("course_code") or "", term=term.get("name"),
                    term_start=term.get("start_at") or d.get("start_at"),
-                   term_end=term.get("end_at") or d.get("end_at"), past=past)
+                   term_end=term.get("end_at") or d.get("end_at"), past=past, role=_roles(d))
 
 
 class Assignment(BaseModel):

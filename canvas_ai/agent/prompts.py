@@ -20,6 +20,8 @@ Rules:
 - An empty tool result means nothing matched that filter, not that nothing exists: say which window and
   courses you searched. If a course isn't found, call list_courses with include_past=true once.
 - Never repeat a tool call with the same arguments.
+- When listing courses, show the user's role in each (student, TA, ...); separate sections of one course are
+  distinct Canvas courses, so say so instead of calling them duplicates.
 - If a course name is ambiguous, list the matching courses and ask which one.
 """
 
