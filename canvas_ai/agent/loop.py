@@ -18,6 +18,8 @@ trace = logging.getLogger("canvas_ai.trace")  # observability: one JSON line per
 
 MAX_RESULT_CHARS = 12_000
 MAX_HISTORY_MESSAGES = 40
+FINAL_NUDGE = ("\n\nYou have used all your tool calls for this question. Answer now using only the tool "
+               "results above, and say plainly what you could not find.")
 
 
 @dataclass
@@ -98,7 +100,11 @@ class Agent:
                 results = list(pool.map(self._run_tool, resp.tool_calls))
             for c, r in zip(resp.tool_calls, results, strict=True):
                 self.history.append({"role": "tool", "tool_call_id": c.id, "name": c.name, "content": r})
-        reply.text = "I hit the step limit before finishing. Try a narrower question."
+        # Step cap reached: ask for a final answer from what was gathered, with tools disabled.
+        resp = self.provider.chat(system + FINAL_NUDGE, self.history, [])
+        reply.usage.add(resp)
+        self.total.add(resp)
+        reply.text = resp.text or "I couldn't finish that within the tool-call limit. Try a narrower question."
         self.history.append({"role": "assistant", "content": reply.text, "tool_calls": []})
         return reply
 

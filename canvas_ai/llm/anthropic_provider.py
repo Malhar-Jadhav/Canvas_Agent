@@ -40,9 +40,9 @@ class AnthropicProvider:
         import anthropic
 
         try:
+            kwargs = {"tools": [t.to_anthropic() for t in tools]} if tools else {}
             resp = self._client.messages.create(model=self.model, max_tokens=self.max_tokens, system=system,
-                                                tools=[t.to_anthropic() for t in tools],
-                                                messages=to_anthropic_messages(messages))
+                                                messages=to_anthropic_messages(messages), **kwargs)
         except (anthropic.RateLimitError, anthropic.APITimeoutError, anthropic.APIConnectionError,
                 anthropic.InternalServerError) as exc:
             raise ProviderError(f"{self.label}: {exc}") from exc

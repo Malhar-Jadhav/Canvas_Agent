@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .canvas_tools import COURSE_FILTER_PROPS, upcoming_items
+from .canvas_tools import COURSE_FILTER_PROPS, deadline_items
 from .context import ToolContext
 from .registry import DATE_RANGE_PROPS, tool
 
@@ -14,7 +14,7 @@ from .registry import DATE_RANGE_PROPS, tool
 def add_deadlines_to_calendar(ctx: ToolContext, course_id=None, course_name=None, start_date=None, end_date=None):
     if ctx.calendar is None:
         return {"error": "Google Calendar is not connected. Ask the user to click 'Connect Google Calendar' in the sidebar."}
-    items = upcoming_items(ctx, course_id, course_name, start_date, end_date)
+    items = deadline_items(ctx, course_id, course_name, start_date, end_date, allow_past=False)
     if not items:
         return {"created": 0, "updated": 0, "unchanged": 0, "note": "No deadlines in that window."}
     return {**ctx.calendar.sync(items, ctx.tz), "deadlines": len(items)}

@@ -24,8 +24,8 @@ Streamlit chat UI  ──>  Agent loop (≤ 8 steps, parallel tool calls, token 
 
 | Tool | What it answers |
 | --- | --- |
-| `list_courses` | "What am I taking?" |
-| `get_upcoming_deadlines` | "What's due this week in ECE 564?" |
+| `list_courses` | "What am I taking?" (current or past terms) |
+| `get_deadlines` | "What's due this week?", "What was due in CS 6222 last month?" |
 | `get_assignment_detail` | "What does HW4 ask for?" |
 | `get_submission_status` | "Did I submit Project 1?" (status only, no grades) |
 | `list_announcements` | "Any new announcements?" |

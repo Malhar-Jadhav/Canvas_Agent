@@ -22,11 +22,17 @@ class Course(BaseModel):
     name: str
     course_code: str = ""
     term: str | None = None
+    term_start: datetime | None = None
+    term_end: datetime | None = None
+    past: bool = False  # enrollment completed (e.g. last semester)
 
     @classmethod
-    def from_api(cls, d: dict) -> Course:
+    def from_api(cls, d: dict, past: bool = False) -> Course:
+        term = d.get("term") or {}
         return cls(id=d["id"], name=d.get("name") or d.get("course_code") or str(d["id"]),
-                   course_code=d.get("course_code") or "", term=(d.get("term") or {}).get("name"))
+                   course_code=d.get("course_code") or "", term=term.get("name"),
+                   term_start=term.get("start_at") or d.get("start_at"),
+                   term_end=term.get("end_at") or d.get("end_at"), past=past)
 
 
 class Assignment(BaseModel):

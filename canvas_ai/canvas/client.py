@@ -70,13 +70,22 @@ class CanvasClient:
         return self._request(path, params).json()
 
     # ── endpoints ────────────────────────────────────────────────────
-    def list_courses(self) -> list[Course]:
-        raw = self.get_all("/api/v1/courses", [("enrollment_state", "active"), ("per_page", 100),
-                                               ("include[]", "term")])
-        return [Course.from_api(c) for c in raw if c.get("name") and not c.get("access_restricted_by_date")]
+    def list_courses(self, include_past: bool = False) -> list[Course]:
+        """Active courses; with include_past also courses whose enrollment is completed."""
+        out: dict[int, Course] = {}
+        for state in ["active"] + (["completed"] if include_past else []):
+            raw = self.get_all("/api/v1/courses", [("enrollment_state", state), ("per_page", 100),
+                                                   ("include[]", "term")])
+            for c in raw:
+                if c.get("name") and not c.get("access_restricted_by_date") and c["id"] not in out:
+                    out[c["id"]] = Course.from_api(c, past=state == "completed")
+        return list(out.values())
 
-    def list_assignments(self, course_id: int, bucket: str = "upcoming") -> list[Assignment]:
-        params = [("bucket", bucket), ("per_page", 100), ("order_by", "due_at"), ("include[]", "submission")]
+    def list_assignments(self, course_id: int, bucket: str | None = "upcoming") -> list[Assignment]:
+        """bucket="upcoming" for future work; bucket=None for every assignment (past questions)."""
+        params = [("per_page", 100), ("order_by", "due_at"), ("include[]", "submission")]
+        if bucket:
+            params.append(("bucket", bucket))
         raw = self.get_all(f"/api/v1/courses/{course_id}/assignments", params)
         return [Assignment.from_api(a) for a in raw]
 
